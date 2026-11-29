@@ -1,0 +1,23 @@
+@startuml
+class LogProcessingModule {
+  -_config : Dictionary
+  -_connection : FakeDbConnection
+  -_fileWriter : StreamWriter
+  -LoadConfig()
+  -OpenSinks()
+  -ParseLine(line) : LogRecord
+  -Format(record) : string
+  -Write(record)
+  +Run(logPath)
+  -SeverityToInt(s) : int
+}
+interface ILogSink <<не используется>> {
+  Write() Flush()
+  BeginTransaction() Commit() Rollback()
+  Rotate() GetFileSize() SetConsoleColor()
+}
+class LogRecord
+class FakeDbConnection
+LogProcessingModule --> LogRecord
+LogProcessingModule --> FakeDbConnection
+@enduml
