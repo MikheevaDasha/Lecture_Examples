@@ -8,6 +8,7 @@
 Работа 4 (Git, среда и SOLID): рефакторинг god-класса `LogProcessingModule` на слои.
 Отчёт — [docs/ЛР1.md](docs/ЛР1.md).
 
+
 ## Запуск
 
 ```bash
