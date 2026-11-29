@@ -1,0 +1,33 @@
+@startuml
+skinparam classAttributeIconSize 0
+interface IConfigService {
+  +GetValue(key) : string
+  +SetValue(key, value)
+}
+class ConfigService {
+  -ConfigService()
+  +{static} Instance()
+  double-checked locking
+}
+class LazyConfigService {
+  +LazyConfigService()
+  +{static} Instance : Lazy<T>
+  ConcurrentDictionary
+}
+class NotSingletonConfigService {
+  публичный конструктор
+}
+class SingletonApp {
+  +Run() : string
+}
+class DemoSingleton <<антипример>> {
+  -DemoSingleton()
+  +Instance() без volatile
+  +Instance1() может вернуть null
+  +IncCounter() / GetCounter()
+}
+IConfigService <|.. ConfigService
+IConfigService <|.. LazyConfigService
+IConfigService <|.. NotSingletonConfigService
+SingletonApp --> IConfigService : конструктор (внедрение)
+@enduml

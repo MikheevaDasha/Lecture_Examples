@@ -1,0 +1,84 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package Model {
+  class LogRecord
+  enum Severity
+  class ProcessingResult
+}
+package Config {
+  class LogHubConfig
+  class ConfigurationException
+}
+package Parsing {
+  interface ILogParser
+  class PlainTextLogParser
+}
+package Filtering {
+  interface ILogFilter
+  class MinSeverityFilter
+}
+package Formatting {
+  interface ILogFormatter
+  class PlainFormatter
+  class JsonFormatter
+  class MessageOnlyFormatter
+  class FormatterRegistry
+}
+package Infrastructure {
+  interface IConsoleOutput
+  class SystemConsoleOutput
+  interface ILogFileStore
+  class DiskLogFileStore
+}
+package Sinks {
+  interface ILogSink
+  interface ILogSinkFactory
+  class ConsoleSink
+  class RotatingFileSink
+  class TelegramSink
+  class ConsoleSinkFactory
+  class FileSinkFactory
+  class TelegramSinkFactory
+  class SinkRegistry
+}
+package Processing {
+  class LogProcessor
+  class PluginCatalog <<static>>
+}
+class Program <<композиционный корень>>
+
+ILogParser <|.. PlainTextLogParser
+ILogFilter <|.. MinSeverityFilter
+ILogFormatter <|.. PlainFormatter
+ILogFormatter <|.. JsonFormatter
+ILogFormatter <|.. MessageOnlyFormatter
+FormatterRegistry o-- ILogFormatter
+ILogSink <|.. ConsoleSink
+ILogSink <|.. RotatingFileSink
+ILogSink <|.. TelegramSink
+ILogSinkFactory <|.. ConsoleSinkFactory
+ILogSinkFactory <|.. FileSinkFactory
+ILogSinkFactory <|.. TelegramSinkFactory
+SinkRegistry o-- ILogSinkFactory
+ConsoleSink --> IConsoleOutput
+IConsoleOutput <|.. SystemConsoleOutput
+RotatingFileSink --> ILogFileStore
+ILogFileStore <|.. DiskLogFileStore
+FileSinkFactory ..> DiskLogFileStore : создаёт
+ConsoleSinkFactory ..> SystemConsoleOutput : создаёт
+LogProcessor --> ILogParser
+LogProcessor --> ILogFilter
+LogProcessor --> ILogFormatter
+LogProcessor --> ILogSink
+LogProcessor ..> LogRecord
+LogProcessor ..> ProcessingResult
+ILogParser ..> LogRecord
+Program --> LogHubConfig
+Program --> PluginCatalog
+Program --> SinkRegistry
+Program --> FormatterRegistry
+Program --> LogProcessor
+Program ..> PlainTextLogParser
+Program ..> MinSeverityFilter
+@enduml

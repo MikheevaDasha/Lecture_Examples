@@ -1,0 +1,20 @@
+# Артефакты сборки
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.log.[0-9]*
+out/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# ОС
+.DS_Store
+Thumbs.db
