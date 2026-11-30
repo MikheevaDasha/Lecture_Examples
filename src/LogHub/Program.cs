@@ -1,13 +1,6 @@
-// Композиционный корень: единственное место, где собираются зависимости,
-// и единственное место (вместе с обёртками Disk*/System*), где трогаются диск и консоль.
 using System.Text;
-using LogHub.Config;
-using LogHub.Filtering;
-using LogHub.Formatting;
-using LogHub.Model;
-using LogHub.Parsing;
-using LogHub.Processing;
-using LogHub.Sinks;
+using Microsoft.Extensions.DependencyInjection;
+using LogHub;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -23,33 +16,23 @@ var configPath = args.Length > 1 ? args[1] : "loghub.config";
 try
 {
     var configLines = File.Exists(configPath) ? File.ReadAllLines(configPath) : Array.Empty<string>();
-    var config = LogHubConfig.Parse(configLines);
 
-    var sinks = new SinkRegistry(PluginCatalog.Discover<ILogSinkFactory>());
-    var formatters = new FormatterRegistry(PluginCatalog.Discover<ILogFormatter>());
+    using var provider = new ServiceCollection()
+        .AddLogHub()
+        .BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateScopes = true,
+            ValidateOnBuild = true
+        });
 
-    ProcessingResult result;
-    using (var sink = sinks.Create(config))
-    {
-        var processor = new LogProcessor(
-            new PlainTextLogParser(),
-            new ILogFilter[] { new MinSeverityFilter(config.MinSeverity) },
-            formatters.Get(config.Format),
-            sink);
-
-        result = processor.Process(File.ReadLines(logPath));
-    }
+    var app = provider.GetRequiredService<LogHubApp>();
+    var result = app.Run(configLines, File.ReadLines(logPath));
 
     Console.WriteLine($"Записано: {result.Written}, пропущено: {result.Skipped}");
     return 0;
 }
-catch (ConfigurationException ex)
+catch (Exception ex)
 {
-    Console.Error.WriteLine($"Ошибка конфигурации: {ex.Message}");
+    Console.Error.WriteLine($"Ошибка: {ex.Message}");
     return 2;
-}
-catch (IOException ex)
-{
-    Console.Error.WriteLine($"Ошибка ввода-вывода: {ex.Message}");
-    return 3;
 }
