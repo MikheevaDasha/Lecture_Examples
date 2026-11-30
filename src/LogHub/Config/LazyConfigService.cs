@@ -1,0 +1,15 @@
+using System.Collections.Concurrent;
+namespace LogHub.Config;
+
+public sealed class LazyConfigService : IConfigService
+{
+    private static readonly Lazy<LazyConfigService> Holder = new(() => new LazyConfigService());
+    private readonly ConcurrentDictionary<string, string> _values = new();
+
+    private LazyConfigService() { }
+
+    public static LazyConfigService Instance => Holder.Value;
+
+    public string? GetValue(string key) => _values.TryGetValue(key, out var v) ? v : null;
+    public void SetValue(string key, string value) => _values[key] = value;
+}
